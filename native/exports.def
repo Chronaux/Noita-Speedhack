@@ -1,6 +1,6 @@
 LIBRARY noita_speedhack
 EXPORTS
-    nsh_init=_nsh_init
-    nsh_set_speed=_nsh_set_speed
-    nsh_real_seconds=_nsh_real_seconds
-    nsh_key_down=_nsh_key_down
+    nsh_init
+    nsh_set_speed
+    nsh_real_seconds
+    nsh_key_down
