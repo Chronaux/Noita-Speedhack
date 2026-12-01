@@ -4,6 +4,7 @@ local error_text
 local visible = true
 local speed = 1
 local last_speed = 2
+local state_key = "noita-speedhack.speed_state"
 local presets = {1, 2, 3, 5, 10, 20, 50, 100}
 local keys = {}
 local measured = 0
@@ -28,13 +29,34 @@ local function init()
         print("[Noita Speedhack] " .. error_text)
     end
 end
+local function clamp_speed(value, fallback)
+    value = tonumber(value)
+    if not value or value ~= value then return fallback end
+    return math.max(1, math.min(100, math.floor(value + 0.5)))
+end
+local function save_speed()
+    -- Store both values together in Noita's persistent mod settings.
+    ModSettingSet(state_key, string.format("%d:%d", speed, last_speed))
+end
+local function restore_speed()
+    local state = ModSettingGet(state_key)
+    local current, previous
+    if type(state) == "string" then
+        current, previous = string.match(state, "^(%d+):(%d+)$")
+    end
+    speed = clamp_speed(current, 1)
+    last_speed = math.max(2, clamp_speed(previous, 2))
+    if speed > 1 then last_speed = speed end
+    native.nsh_set_speed(speed)
+end
 local function set_speed(value)
     if not native then return end
-    value = math.max(1, math.min(100, math.floor(value + 0.5)))
+    value = clamp_speed(value, speed)
     if value > 1 then last_speed = value end
     if value ~= speed then
         native.nsh_set_speed(value)
         speed = value
+        save_speed()
         sample_time, sample_frame = nil, nil
     end
 end
@@ -57,10 +79,15 @@ local function step(direction)
 end
 function OnWorldInitialized()
     init()
-    if native then native.nsh_set_speed(1) end
-    speed, last_speed = 1, 2
     measured, sample_time, sample_frame = 0, nil, nil
     keys = {}
+    if native then
+        restore_speed()
+        -- A held key must not toggle again on a world restart.
+        for _, key in ipairs({0x75, 0x76, 0x77, 0x78, 0x51}) do
+            keys[key] = native.nsh_key_down(key) ~= 0
+        end
+    end
 end
 function OnWorldPostUpdate()
     init()
@@ -74,7 +101,7 @@ function OnWorldPostUpdate()
     if pressed(0x76) then step(-1) end -- F7
     if pressed(0x77) then step(1) end -- F8
     if pressed(0x78) then set_speed(1) end -- F9
-    if pressed(0x79) then -- F10
+    if pressed(0x51) then -- Q
         if speed == 1 then set_speed(last_speed) else set_speed(1) end
     end
     local now, frame = native.nsh_real_seconds(), GameGetFrameNum()
@@ -100,5 +127,5 @@ function OnWorldPostUpdate()
     end
     if GuiButton(gui, 1301, x, y + 48, "Reset (F9)") then set_speed(1) end
     if GuiButton(gui, 1302, x + 65, y + 48, "Hide (F6)") then visible = false end
-    GuiText(gui, x, y + 60, "F7/F8: preset | F10: toggle")
+    GuiText(gui, x, y + 60, "F7/F8: preset | Q: toggle")
 end

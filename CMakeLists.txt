@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(NoitaSpeedhack VERSION 0.1.0 LANGUAGES C CXX)
+project(NoitaSpeedhack VERSION 0.1.1 LANGUAGES C CXX)
 if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "Build with Visual Studio x86: cmake -S . -B build -A Win32")
 endif()

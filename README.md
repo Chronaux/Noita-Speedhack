@@ -19,9 +19,9 @@ Experimental native speed control for the Windows version of Noita, with an in-g
 | F7 | Previous speed preset |
 | F8 | Next speed preset |
 | F9 | Reset to 1× |
-| F10 | Toggle between 1× and last selected accelerated speed |
+| Q | Toggle between 1× and last selected accelerated speed |
 
-The in-game panel has a 1–100× slider, preset buttons and estimated actual simulation speed. Starts at 1× on each world load.
+The in-game panel has a 1–100× slider, preset buttons and estimated actual simulation speed. The current speed and the last accelerated speed are saved in Noita's persistent mod settings whenever the speed changes, and restored on world initialization, including after death and game restart. First launch defaults to 1×. If you quit at 1×, the next launch stays at 1×; Q restores the previous accelerated speed. Q does not suppress any base-game action bound to the same key.
 
 ## Limitations
 
